@@ -101,6 +101,20 @@
     cursor: pointer;
   }
 
+  .empty-hint {
+    text-align: center;
+    padding: 20px 12px;
+    background: #151920;
+    border: 1px dashed #374151;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #9ca3af;
+  }
+
+  #resultSection {
+    display: none;
+  }
+
   .profile-row {
     display: flex;
     gap: 12px;
@@ -209,16 +223,20 @@
 
   <div class="panel">
     <form id="checkForm" class="search-box">
-      <input id="passportInput" type="text" placeholder="Passport (EQ1713047)">
-      <input id="visaInput" type="text" placeholder="Visa (258717281)">
+      <input id="passportInput" type="text" placeholder="Passport No.">
+      <input id="visaInput" type="text" placeholder="Visa No.">
       <button type="submit" class="btn-check">Check</button>
     </form>
 
     <div id="errBox" class="err">No matching sample record found.</div>
 
+    <div id="emptyHint" class="empty-hint">
+      Enter Passport Number or Visa Number to view status.
+    </div>
+
     <div id="resultSection">
       <div class="profile-row">
-        <img id="avatarImg" class="avatar" alt="Sample Avatar" src="">
+        <img id="avatarImg" class="avatar" alt="Applicant Photo" src="">
         <div>
           <div id="nameEn" class="name-en"></div>
           <div id="nameAr" class="name-ar"></div>
@@ -291,21 +309,33 @@
   const pInput = document.getElementById("passportInput");
   const vInput = document.getElementById("visaInput");
   const errBox = document.getElementById("errBox");
+  const emptyHint = document.getElementById("emptyHint");
+  const resultSection = document.getElementById("resultSection");
   const avatarImg = document.getElementById("avatarImg");
 
-  let fallbackIndex = 0;
   const photoCandidates = ["photo.jpg", "photo.jpeg", "photo.png", FALLBACK_AVATAR];
 
   function setAvatarWithFallback(primaryUrl) {
     const queue = [primaryUrl, ...photoCandidates].filter((v, i, a) => v && a.indexOf(v) === i);
-    fallbackIndex = 0;
+    let idx = 0;
     avatarImg.onerror = function () {
-      fallbackIndex += 1;
-      if (fallbackIndex < queue.length) {
-        avatarImg.src = queue[fallbackIndex];
+      idx += 1;
+      if (idx < queue.length) {
+        avatarImg.src = queue[idx];
       }
     };
     avatarImg.src = queue[0];
+  }
+
+  function hideResult(msg) {
+    resultSection.style.display = "none";
+    emptyHint.style.display = "block";
+    if (msg) {
+      errBox.textContent = msg;
+      errBox.style.display = "block";
+    } else {
+      errBox.style.display = "none";
+    }
   }
 
   function renderRecord(rec) {
@@ -322,13 +352,15 @@
     document.getElementById("noticeBox").textContent =
       "Sample UI simulation only — record " + rec.passport + " / " + rec.visa + " marked as approved for design testing.";
     errBox.style.display = "none";
+    emptyHint.style.display = "none";
+    resultSection.style.display = "block";
   }
 
   function verify(p, v) {
     const pv = (p || "").trim().toUpperCase();
     const vv = (v || "").trim().toUpperCase();
     if (!pv && !vv) {
-      renderRecord(records[0]);
+      hideResult("Please enter a Passport Number or Visa Number.");
       return;
     }
     const found = records.find(r =>
@@ -337,7 +369,7 @@
     if (found) {
       renderRecord(found);
     } else {
-      errBox.style.display = "block";
+      hideResult("No matching sample record found.");
     }
   }
 
@@ -346,6 +378,7 @@
     verify(pInput.value, vInput.value);
   });
 
+  // Supports QR links only when parameters are explicitly passed
   const params = new URLSearchParams(location.search);
   const qp = params.get("passport") || "";
   const qv = params.get("visa") || "";
@@ -354,7 +387,7 @@
     vInput.value = qv.toUpperCase();
     verify(qp, qv);
   } else {
-    renderRecord(records[0]);
+    hideResult("");
   }
 </script>
 </body>
