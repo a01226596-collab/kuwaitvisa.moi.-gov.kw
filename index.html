@@ -12,6 +12,7 @@
     background: #14171c;
     color: #f3f4f6;
     min-height: 100vh;
+    overflow-x: hidden;
   }
 
   .topbar {
@@ -26,6 +27,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
   }
   .brand-logo {
     width: 34px;
@@ -38,9 +40,10 @@
     font-weight: 800;
     font-size: 15px;
     color: #fff;
+    flex-shrink: 0;
   }
   .brand-title { font-size: 13px; font-weight: 800; letter-spacing: 0.4px; }
-  .brand-sub { font-size: 11px; color: #9ca3af; }
+  .brand-sub { font-size: 11px; color: #9ca3af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lang-pill {
     width: 30px;
     height: 30px;
@@ -51,6 +54,7 @@
     justify-content: center;
     font-size: 12px;
     color: #e5e7eb;
+    flex-shrink: 0;
   }
 
   .wrap {
@@ -78,7 +82,7 @@
 
   .search-box {
     display: grid;
-    grid-template-columns: 1fr 1fr auto;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
     margin-bottom: 12px;
   }
@@ -86,19 +90,22 @@
     background: #12151a;
     border: 1px solid #374151;
     color: #fff;
-    padding: 9px 10px;
+    padding: 10px;
     border-radius: 6px;
     font-size: 12px;
+    min-width: 0;
   }
   .btn-check {
+    grid-column: 1 / -1;
     background: #16a34a;
     color: #fff;
     border: none;
-    padding: 8px 14px;
+    padding: 10px 14px;
     border-radius: 6px;
     font-weight: 700;
-    font-size: 12px;
+    font-size: 13px;
     cursor: pointer;
+    width: 100%;
   }
 
   .empty-hint {
