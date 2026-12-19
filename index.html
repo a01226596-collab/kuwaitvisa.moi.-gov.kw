@@ -78,7 +78,7 @@
 
   .search-box {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr auto;
     gap: 8px;
     margin-bottom: 12px;
   }
@@ -90,48 +90,15 @@
     border-radius: 6px;
     font-size: 12px;
   }
-  .search-box .full-input {
-    grid-column: 1 / -1;
-  }
-  .search-actions {
-    display: flex;
-    gap: 8px;
-    justify-content: flex-end;
-    margin-bottom: 12px;
-  }
-  .btn-clear {
-    background: #2b323d;
-    color: #e5e7eb;
-    border: 1px solid #4b5563;
-    padding: 8px 12px;
-    border-radius: 6px;
-    font-weight: 700;
-    font-size: 12px;
-    cursor: pointer;
-  }
   .btn-check {
     background: #16a34a;
     color: #fff;
     border: none;
-    padding: 8px 16px;
+    padding: 8px 14px;
     border-radius: 6px;
     font-weight: 700;
     font-size: 12px;
     cursor: pointer;
-  }
-
-  .empty-hint {
-    text-align: center;
-    padding: 20px 12px;
-    background: #151920;
-    border: 1px dashed #374151;
-    border-radius: 8px;
-    font-size: 12px;
-    color: #9ca3af;
-  }
-
-  #resultSection {
-    display: none;
   }
 
   .profile-row {
@@ -241,23 +208,13 @@
   </div>
 
   <div class="panel">
-    <form id="checkForm">
-      <div class="search-box">
-        <input id="passportInput" type="text" placeholder="Passport (e.g. EQ1713047)">
-        <input id="visaInput" type="text" placeholder="Visa (e.g. 258717281)">
-        <input id="nameInput" class="full-input" type="text" placeholder="Applicant Name (optional, e.g. BIRTUKAN MEKURIYAW)">
-      </div>
-      <div class="search-actions">
-        <button id="clearBtn" type="button" class="btn-clear">Clear</button>
-        <button type="submit" class="btn-check">Check</button>
-      </div>
+    <form id="checkForm" class="search-box">
+      <input id="passportInput" type="text" placeholder="Passport (EQ1713047)">
+      <input id="visaInput" type="text" placeholder="Visa (258717281)">
+      <button type="submit" class="btn-check">Check</button>
     </form>
 
     <div id="errBox" class="err">No matching sample record found.</div>
-
-    <div id="emptyHint" class="empty-hint">
-      Enter Passport or Visa number to check the sample record.
-    </div>
 
     <div id="resultSection">
       <div class="profile-row">
@@ -333,21 +290,27 @@
   const form = document.getElementById("checkForm");
   const pInput = document.getElementById("passportInput");
   const vInput = document.getElementById("visaInput");
-  const nInput = document.getElementById("nameInput");
-  const clearBtn = document.getElementById("clearBtn");
   const errBox = document.getElementById("errBox");
-  const emptyHint = document.getElementById("emptyHint");
-  const resultSection = document.getElementById("resultSection");
   const avatarImg = document.getElementById("avatarImg");
 
-  avatarImg.addEventListener("error", () => {
-    avatarImg.src = FALLBACK_AVATAR;
-  });
+  let fallbackIndex = 0;
+  const photoCandidates = ["photo.jpg", "photo.jpeg", "photo.png", FALLBACK_AVATAR];
 
-  function renderRecord(rec, customName) {
-    const displayName = (customName || "").trim() || rec.nameEn;
-    avatarImg.src = rec.avatarUrl || FALLBACK_AVATAR;
-    document.getElementById("nameEn").textContent = displayName;
+  function setAvatarWithFallback(primaryUrl) {
+    const queue = [primaryUrl, ...photoCandidates].filter((v, i, a) => v && a.indexOf(v) === i);
+    fallbackIndex = 0;
+    avatarImg.onerror = function () {
+      fallbackIndex += 1;
+      if (fallbackIndex < queue.length) {
+        avatarImg.src = queue[fallbackIndex];
+      }
+    };
+    avatarImg.src = queue[0];
+  }
+
+  function renderRecord(rec) {
+    setAvatarWithFallback(rec.avatarUrl);
+    document.getElementById("nameEn").textContent = rec.nameEn;
     document.getElementById("nameAr").textContent = rec.nameAr;
     document.getElementById("natText").textContent = "Nationality: " + rec.nationality;
     document.getElementById("visaType").textContent = rec.visaType;
@@ -358,61 +321,40 @@
     document.getElementById("statusPill").textContent = rec.status;
     document.getElementById("noticeBox").textContent =
       "Sample UI simulation only — record " + rec.passport + " / " + rec.visa + " marked as approved for design testing.";
-
     errBox.style.display = "none";
-    emptyHint.style.display = "none";
-    resultSection.style.display = "block";
   }
 
-  function verify(p, v, customName) {
+  function verify(p, v) {
     const pv = (p || "").trim().toUpperCase();
     const vv = (v || "").trim().toUpperCase();
-
     if (!pv && !vv) {
-      resultSection.style.display = "none";
-      emptyHint.style.display = "block";
-      errBox.textContent = "Please enter a Passport or Visa number.";
-      errBox.style.display = "block";
+      renderRecord(records[0]);
       return;
     }
-
     const found = records.find(r =>
       (pv && r.passport === pv) || (vv && r.visa === vv)
     );
-
     if (found) {
-      renderRecord(found, customName);
+      renderRecord(found);
     } else {
-      resultSection.style.display = "none";
-      emptyHint.style.display = "block";
-      errBox.textContent = "No matching sample record found.";
       errBox.style.display = "block";
     }
   }
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    verify(pInput.value, vInput.value, nInput.value);
-  });
-
-  clearBtn.addEventListener("click", () => {
-    form.reset();
-    errBox.style.display = "none";
-    resultSection.style.display = "none";
-    emptyHint.style.display = "block";
+    verify(pInput.value, vInput.value);
   });
 
   const params = new URLSearchParams(location.search);
   const qp = params.get("passport") || "";
   const qv = params.get("visa") || "";
-  const qn = params.get("name") || "";
-  if (qp || qv || qn) {
+  if (qp || qv) {
     pInput.value = qp.toUpperCase();
     vInput.value = qv.toUpperCase();
-    nInput.value = qn;
-    if (qp || qv) {
-      verify(qp, qv, qn);
-    }
+    verify(qp, qv);
+  } else {
+    renderRecord(records[0]);
   }
 </script>
 </body>
