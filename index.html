@@ -3,384 +3,314 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kuwait eVisa Verification - Practice UI</title>
+<title>Electronic Visa Clearance - Practice UI</title>
 <style>
   * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
   html, body {
     margin: 0;
     padding: 0;
-    width: 100%;
-    overflow-x: hidden;
-    background: #eef2f6;
-    color: #1f2937;
+    background: #14171c;
+    color: #f3f4f6;
+    min-height: 100vh;
   }
 
-  /* Header */
-  .top-header {
-    width: 100%;
-    background: #0f2c59;
-    color: #ffffff;
-    padding: 12px 14px;
-    border-bottom: 3px solid #c59b27;
+  .topbar {
+    background: #111418;
+    border-bottom: 1px solid #262c36;
+    padding: 10px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
   }
-  .brand-left {
+  .brand {
     display: flex;
     align-items: center;
     gap: 10px;
   }
-  .kuwait-badge {
-    width: 42px;
-    height: 42px;
-    border-radius: 6px;
-    background: #1b437c;
-    border: 1px solid #c59b27;
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+    background: #1d4ed8;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 700;
-    font-size: 13px;
-    color: #ffffff;
-    flex-shrink: 0;
-  }
-  .title-ar {
+    font-weight: 800;
     font-size: 15px;
-    font-weight: 700;
-    line-height: 1.2;
+    color: #fff;
   }
-  .title-en {
-    font-size: 11px;
-    letter-spacing: 0.7px;
-    color: #dbeafe;
-    margin-top: 2px;
-  }
-  .sample-pill {
-    background: #fef3c7;
-    color: #92400e;
-    font-size: 9px;
-    font-weight: 700;
-    padding: 4px 7px;
-    border-radius: 3px;
-    text-transform: uppercase;
-    flex-shrink: 0;
-  }
-
-  /* Main Container */
-  .container {
-    max-width: 680px;
-    margin: 18px auto;
-    padding: 0 12px;
-  }
-  .card {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 5px;
-    padding: 16px;
-    box-shadow: 0 2px 6px rgba(15, 44, 89, 0.08);
-  }
-  h1 {
-    margin: 0 0 6px 0;
-    font-size: 17px;
-    color: #0f2c59;
-  }
-  .subtitle {
-    margin: 0 0 14px 0;
-    font-size: 12px;
-    color: #4b5563;
-  }
-
-  .form-group {
-    margin-bottom: 12px;
-  }
-  label {
-    display: block;
-    font-size: 11px;
-    font-weight: 700;
-    margin-bottom: 5px;
-    color: #1f2937;
-  }
-  .req { color: #dc2626; }
-  input[type="text"] {
-    width: 100%;
-    padding: 9px 10px;
-    border: 1px solid #94a3b8;
-    border-radius: 4px;
-    font-size: 13px;
-    color: #111827;
-    text-transform: uppercase;
-  }
-  input[type="text"]:focus {
-    outline: none;
-    border-color: #0f2c59;
-  }
-
-  .actions {
-    display: flex;
-    gap: 8px;
-    justify-content: flex-end;
-    margin-top: 12px;
-  }
-  .btn-clear {
-    background: #e5e7eb;
-    color: #1f2937;
-    border: 1px solid #9ca3af;
-    padding: 8px 14px;
-    font-size: 12px;
-    font-weight: 700;
-    border-radius: 4px;
-    cursor: pointer;
-  }
-  .btn-verify {
-    background: #0f2c59;
-    color: #ffffff;
-    border: 1px solid #091b38;
-    padding: 8px 18px;
-    font-size: 12px;
-    font-weight: 700;
-    border-radius: 4px;
-    cursor: pointer;
-  }
-  .btn-verify:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-  }
-
-  .loading-msg {
-    margin-top: 12px;
-    font-size: 12px;
-    font-weight: 700;
-    color: #0f2c59;
-    display: none;
-  }
-
-  /* Result & Error */
-  .result-box {
-    margin-top: 16px;
-    border: 1px solid #86efac;
-    background: #f0fdf4;
-    border-radius: 5px;
-    padding: 13px;
-    display: none;
-  }
-  .result-header {
+  .brand-title { font-size: 13px; font-weight: 800; letter-spacing: 0.4px; }
+  .brand-sub { font-size: 11px; color: #9ca3af; }
+  .lang-pill {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: 1px solid #374151;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-    padding-bottom: 7px;
-    border-bottom: 1px solid #bbf7d0;
-  }
-  .status-badge {
-    background: #15803d;
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 11px;
-    padding: 4px 10px;
-    border-radius: 999px;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
+    justify-content: center;
     font-size: 12px;
-    background: #ffffff;
-  }
-  th, td {
-    border: 1px solid #cbd5e1;
-    padding: 8px 9px;
-    text-align: left;
-  }
-  th {
-    background: #e2e8f0;
-    color: #0f2c59;
-    width: 40%;
-  }
-  .status-approved {
-    color: #15803d;
-    font-weight: 800;
+    color: #e5e7eb;
   }
 
-  .error-box {
-    margin-top: 14px;
-    padding: 10px 12px;
-    background: #fef2f2;
-    border: 1px solid #fca5a5;
-    color: #991b1b;
+  .wrap {
+    max-width: 520px;
+    margin: 14px auto 28px;
+    padding: 0 12px;
+  }
+  .banner {
+    background: linear-gradient(180deg, #1b3f8b 0%, #0d2352 100%);
+    border-radius: 10px 10px 0 0;
+    padding: 18px 14px;
+    text-align: center;
+    border: 1px solid #254b9e;
+    border-bottom: none;
+  }
+  .banner h1 { margin: 0; font-size: 18px; letter-spacing: 0.8px; }
+  .banner p { margin: 6px 0 0; font-size: 12px; color: #cbd5e1; }
+
+  .panel {
+    background: #1b1f26;
+    border: 1px solid #2c333f;
+    border-radius: 0 0 10px 10px;
+    padding: 14px;
+  }
+
+  .search-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .search-box input {
+    background: #12151a;
+    border: 1px solid #374151;
+    color: #fff;
+    padding: 8px 9px;
+    border-radius: 6px;
     font-size: 12px;
+  }
+  .search-box button {
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
     font-weight: 700;
-    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .profile-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #2c333f;
+  }
+  .avatar {
+    width: 78px;
+    height: 92px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: #374151;
+    border: 1px solid #4b5563;
+    flex-shrink: 0;
+  }
+  .name-en { font-size: 16px; font-weight: 700; }
+  .name-ar { font-size: 14px; color: #d1d5db; margin-top: 3px; }
+  .nat { font-size: 12px; color: #9ca3af; margin-top: 5px; }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .info-card {
+    background: #151920;
+    border: 1px solid #2b323d;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .info-card.full { grid-column: 1 / -1; }
+  .info-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #9ca3af;
+    text-transform: uppercase;
+  }
+  .info-val {
+    margin-top: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #60a5fa;
+  }
+
+  .status-pill {
+    margin-top: 14px;
+    background: #112a1e;
+    border: 1px solid #1f6f43;
+    color: #4ade80;
+    text-align: center;
+    padding: 9px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+  }
+  .notice {
+    margin-top: 10px;
+    background: #10261c;
+    border-left: 4px solid #22c55e;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #bbf7d0;
+    line-height: 1.45;
+  }
+  .err {
+    margin-top: 10px;
+    color: #fca5a5;
+    font-size: 12px;
     display: none;
   }
-
-  .footer {
-    margin-top: 26px;
-    background: #0f2c59;
-    color: #cbd5e1;
-    font-size: 11px;
-    padding: 11px 14px;
+  .foot-note {
     text-align: center;
+    font-size: 10px;
+    color: #6b7280;
+    margin-top: 14px;
   }
 </style>
 </head>
 <body>
 
-<div class="top-header">
-  <div class="brand-left">
-    <div class="kuwait-badge">KW</div>
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-logo">K</div>
     <div>
-      <div class="title-ar">دولة الكويت — خدمة التحقق من التأشيرة</div>
-      <div class="title-en">KUWAIT VISA VERIFICATION PORTAL</div>
+      <div class="brand-title">KUWAIT</div>
+      <div class="brand-sub">Ministry of Interior</div>
     </div>
   </div>
-  <div class="sample-pill">Practice Sample</div>
+  <div class="lang-pill">ع</div>
 </div>
 
-<div class="container">
-  <div class="card">
-    <h1>Verify Visa / Passport Status</h1>
-    <p class="subtitle">Enter Passport Number or Visa Number to check sample verification status.</p>
+<div class="wrap">
+  <div class="banner">
+    <h1>MINISTRY OF INTERIOR</h1>
+    <p>State of Kuwait - Electronic Visa Clearance (Practice Sample)</p>
+  </div>
 
-    <form id="kuwaitVerifyForm" autocomplete="off">
-      <div class="form-group">
-        <label for="passportInput">Passport Number <span class="req">(*)</span></label>
-        <input type="text" id="passportInput" placeholder="e.g. EP8288992">
-      </div>
-
-      <div class="form-group">
-        <label for="visaInput">Visa Number <span class="req">(*)</span></label>
-        <input type="text" id="visaInput" placeholder="e.g. 746555880">
-      </div>
-
-      <div class="actions">
-        <button type="button" id="clearBtn" class="btn-clear">Clear</button>
-        <button type="submit" id="verifyBtn" class="btn-verify">Verify</button>
-      </div>
+  <div class="panel">
+    <form id="checkForm" class="search-box">
+      <input id="passportInput" type="text" placeholder="Passport (EP8288992)">
+      <input id="visaInput" type="text" placeholder="Visa (746555880)">
+      <button type="submit">Check</button>
     </form>
+    <div id="errBox" class="err">No matching sample record found.</div>
 
-    <div id="loadingMsg" class="loading-msg">Checking sample record...</div>
-
-    <div id="errorBox" class="error-box">
-      No matching sample record found. Please verify the Passport Number or Visa Number.
-    </div>
-
-    <div id="resultBox" class="result-box">
-      <div class="result-header">
-        <strong>Verification Result</strong>
-        <span id="resBadge" class="status-badge">Approved</span>
+    <div class="profile-row">
+      <img class="avatar" alt="Sample Avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='96'%3E%3Crect width='80' height='96' fill='%23374151'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%239ca3af'/%3E%3Cellipse cx='40' cy='76' rx='24' ry='18' fill='%239ca3af'/%3E%3C/svg%3E">
+      <div>
+        <div id="nameEn" class="name-en">Sample Applicant</div>
+        <div id="nameAr" class="name-ar">نموذج تجريبي</div>
+        <div id="natText" class="nat">Nationality: Ethiopian</div>
       </div>
-      <table>
-        <tr>
-          <th>Passport Number</th>
-          <td id="resPassport"></td>
-        </tr>
-        <tr>
-          <th>Visa Number</th>
-          <td id="resVisa"></td>
-        </tr>
-        <tr>
-          <th>Nationality</th>
-          <td id="resNationality"></td>
-        </tr>
-        <tr>
-          <th>Status</th>
-          <td id="resStatusCell" class="status-approved"></td>
-        </tr>
-      </table>
     </div>
-  </div>
-</div>
 
-<div class="footer">
-  Practice UI Simulation Only — Not an official government portal.
+    <div class="info-grid">
+      <div class="info-card full">
+        <div class="info-top"><span>VISA TYPE / FRAMEWORK</span><span>نوع التأشيرة</span></div>
+        <div id="visaType" class="info-val">Work Visa Framework</div>
+      </div>
+      <div class="info-card">
+        <div class="info-top"><span>PASSPORT NO.</span><span>رقم الجواز</span></div>
+        <div id="passportOut" class="info-val">EP8288992</div>
+      </div>
+      <div class="info-card">
+        <div class="info-top"><span>VISA NO.</span><span>رقم التأشيرة</span></div>
+        <div id="visaOut" class="info-val">746555880</div>
+      </div>
+      <div class="info-card">
+        <div class="info-top"><span>ENTRY TYPE</span><span>نوع الدخول</span></div>
+        <div id="entryType" class="info-val">Single Entry</div>
+      </div>
+      <div class="info-card">
+        <div class="info-top"><span>VALIDITY</span><span>صلاحية التأشيرة</span></div>
+        <div id="validityOut" class="info-val">3 years</div>
+      </div>
+    </div>
+
+    <div id="statusPill" class="status-pill">VALIDATION APPROVED</div>
+    <div id="noticeBox" class="notice">
+      Sample UI simulation only — record EP8288992 / 746555880 marked as approved for design testing.
+    </div>
+
+    <div class="foot-note">Practice UI simulation only. Not an official government portal.</div>
+  </div>
 </div>
 
 <script>
-  const sampleRecords = [
+  const records = [
     {
       passport: "EP8288992",
-      visaNo: "746555880",
-      nationality: "ETHIOPIA",
-      status: "Approved"
+      visa: "746555880",
+      nameEn: "Sample Applicant",
+      nameAr: "نموذج تجريبي",
+      nationality: "Ethiopian",
+      visaType: "Work Visa Framework",
+      entryType: "Single Entry",
+      validity: "3 years",
+      status: "VALIDATION APPROVED"
     }
   ];
 
-  const form = document.getElementById("kuwaitVerifyForm");
-  const passportInput = document.getElementById("passportInput");
-  const visaInput = document.getElementById("visaInput");
-  const clearBtn = document.getElementById("clearBtn");
-  const verifyBtn = document.getElementById("verifyBtn");
-  const loadingMsg = document.getElementById("loadingMsg");
-  const errorBox = document.getElementById("errorBox");
-  const resultBox = document.getElementById("resultBox");
+  const form = document.getElementById("checkForm");
+  const pInput = document.getElementById("passportInput");
+  const vInput = document.getElementById("visaInput");
+  const errBox = document.getElementById("errBox");
 
-  function runVerification(pRaw, vRaw) {
-    const pVal = (pRaw || "").trim().toUpperCase();
-    const vVal = (vRaw || "").trim().toUpperCase();
-
-    errorBox.style.display = "none";
-    resultBox.style.display = "none";
-
-    if (!pVal && !vVal) {
-      errorBox.textContent = "Please enter a Passport Number or Visa Number.";
-      errorBox.style.display = "block";
-      return;
-    }
-
-    loadingMsg.style.display = "block";
-    verifyBtn.disabled = true;
-
-    setTimeout(function () {
-      loadingMsg.style.display = "none";
-      verifyBtn.disabled = false;
-
-      const match = sampleRecords.find(function (item) {
-        const passportMatches = pVal && item.passport.toUpperCase() === pVal;
-        const visaMatches = vVal && item.visaNo.toUpperCase() === vVal;
-
-        if (pVal && vVal) {
-          return passportMatches && visaMatches;
-        }
-        return passportMatches || visaMatches;
-      });
-
-      if (match) {
-        document.getElementById("resPassport").textContent = match.passport;
-        document.getElementById("resVisa").textContent = match.visaNo;
-        document.getElementById("resNationality").textContent = match.nationality;
-        document.getElementById("resBadge").textContent = match.status;
-        document.getElementById("resStatusCell").textContent = match.status;
-        resultBox.style.display = "block";
-      } else {
-        errorBox.textContent = "No matching sample record found. Please verify the Passport Number or Visa Number.";
-        errorBox.style.display = "block";
-      }
-    }, 600);
+  function renderRecord(rec) {
+    document.getElementById("nameEn").textContent = rec.nameEn;
+    document.getElementById("nameAr").textContent = rec.nameAr;
+    document.getElementById("natText").textContent = "Nationality: " + rec.nationality;
+    document.getElementById("visaType").textContent = rec.visaType;
+    document.getElementById("passportOut").textContent = rec.passport;
+    document.getElementById("visaOut").textContent = rec.visa;
+    document.getElementById("entryType").textContent = rec.entryType;
+    document.getElementById("validityOut").textContent = rec.validity;
+    document.getElementById("statusPill").textContent = rec.status;
+    errBox.style.display = "none";
   }
 
-  clearBtn.addEventListener("click", function () {
-    form.reset();
-    loadingMsg.style.display = "none";
-    errorBox.style.display = "none";
-    resultBox.style.display = "none";
-  });
+  function verify(p, v) {
+    const pv = (p || "").trim().toUpperCase();
+    const vv = (v || "").trim().toUpperCase();
+    const found = records.find(r =>
+      (pv && r.passport === pv) || (vv && r.visa === vv)
+    );
+    if (found) {
+      renderRecord(found);
+    } else {
+      errBox.style.display = "block";
+    }
+  }
 
-  form.addEventListener("submit", function (e) {
+  form.addEventListener("submit", (e) => {
     e.preventDefault();
-    runVerification(passportInput.value, visaInput.value);
+    verify(pInput.value, vInput.value);
   });
 
-  // Supports QR links like ?passport=EP8288992&visa=746555880
-  const params = new URLSearchParams(window.location.search);
-  const qPassport = params.get("passport") || "";
-  const qVisa = params.get("visa") || "";
-  if (qPassport || qVisa) {
-    passportInput.value = qPassport.toUpperCase();
-    visaInput.value = qVisa.toUpperCase();
-    runVerification(qPassport, qVisa);
+  const params = new URLSearchParams(location.search);
+  const qp = params.get("passport") || "";
+  const qv = params.get("visa") || "";
+  if (qp || qv) {
+    pInput.value = qp.toUpperCase();
+    vInput.value = qv.toUpperCase();
+    verify(qp, qv);
   }
 </script>
-
 </body>
 </html>
