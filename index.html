@@ -132,7 +132,7 @@
     flex-shrink: 0;
   }
   .name-en { font-size: 16px; font-weight: 700; }
-  .name-ar { font-size: 14px; color: #d1d5db; margin-top: 3px; }
+  .name-ar { font-size: 14px; color: #d1d5db; margin-top: 3px; direction: rtl; text-align: left; }
   .nat { font-size: 12px; color: #9ca3af; margin-top: 5px; }
 
   .info-grid {
@@ -283,13 +283,13 @@
       passport: "EQ1713047",
       visa: "258717281",
       nameEn: "BIRTUKAN MEKURIYAW",
-      nameAr: "نموذج تجريبي",
+      nameAr: "بيرتوكان ميكوريو تسيما",
       nationality: "Ethiopian",
       visaType: "Work Visa Framework",
       entryType: "Single Entry",
       validity: "2 years",
       status: "VALIDATION APPROVED",
-      avatarUrl: "photo.jpg"
+      avatarUrl: "IMG-20261213-WA0217.jpg"
     },
     {
       passport: "EP8288992",
@@ -313,7 +313,7 @@
   const resultSection = document.getElementById("resultSection");
   const avatarImg = document.getElementById("avatarImg");
 
-  const photoCandidates = ["photo.jpg", "photo.jpeg", "photo.png", FALLBACK_AVATAR];
+  const photoCandidates = ["IMG-20261213-WA0217.jpg", "photo.jpg", "photo.jpeg", "photo.png", FALLBACK_AVATAR];
 
   function setAvatarWithFallback(primaryUrl) {
     const queue = [primaryUrl, ...photoCandidates].filter((v, i, a) => v && a.indexOf(v) === i);
