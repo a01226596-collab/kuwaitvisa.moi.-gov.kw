@@ -78,27 +78,60 @@
 
   .search-box {
     display: grid;
-    grid-template-columns: 1fr 1fr auto;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   .search-box input {
     background: #12151a;
     border: 1px solid #374151;
     color: #fff;
-    padding: 8px 9px;
+    padding: 9px 10px;
     border-radius: 6px;
     font-size: 12px;
   }
-  .search-box button {
-    background: #16a34a;
-    color: #fff;
-    border: none;
+  .search-box .full-input {
+    grid-column: 1 / -1;
+  }
+  .search-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+  }
+  .btn-clear {
+    background: #2b323d;
+    color: #e5e7eb;
+    border: 1px solid #4b5563;
     padding: 8px 12px;
     border-radius: 6px;
     font-weight: 700;
     font-size: 12px;
     cursor: pointer;
+  }
+  .btn-check {
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .empty-hint {
+    text-align: center;
+    padding: 20px 12px;
+    background: #151920;
+    border: 1px dashed #374151;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #9ca3af;
+  }
+
+  #resultSection {
+    display: none;
   }
 
   .profile-row {
@@ -171,7 +204,11 @@
     line-height: 1.45;
   }
   .err {
-    margin-top: 10px;
+    margin-bottom: 10px;
+    padding: 9px 11px;
+    background: #2a1315;
+    border: 1px solid #7f1d1d;
+    border-radius: 6px;
     color: #fca5a5;
     font-size: 12px;
     display: none;
@@ -204,48 +241,59 @@
   </div>
 
   <div class="panel">
-    <form id="checkForm" class="search-box">
-      <input id="passportInput" type="text" placeholder="Passport (EP8288992)">
-      <input id="visaInput" type="text" placeholder="Visa (746555880)">
-      <button type="submit">Check</button>
+    <form id="checkForm">
+      <div class="search-box">
+        <input id="passportInput" type="text" placeholder="Passport (e.g. EQ1713047)">
+        <input id="visaInput" type="text" placeholder="Visa (e.g. 258717281)">
+        <input id="nameInput" class="full-input" type="text" placeholder="Applicant Name (optional, e.g. BIRTUKAN MEKURIYAW)">
+      </div>
+      <div class="search-actions">
+        <button id="clearBtn" type="button" class="btn-clear">Clear</button>
+        <button type="submit" class="btn-check">Check</button>
+      </div>
     </form>
+
     <div id="errBox" class="err">No matching sample record found.</div>
 
-    <div class="profile-row">
-      <img class="avatar" alt="Sample Avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='96'%3E%3Crect width='80' height='96' fill='%23374151'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%239ca3af'/%3E%3Cellipse cx='40' cy='76' rx='24' ry='18' fill='%239ca3af'/%3E%3C/svg%3E">
-      <div>
-        <div id="nameEn" class="name-en">Sample Applicant</div>
-        <div id="nameAr" class="name-ar">نموذج تجريبي</div>
-        <div id="natText" class="nat">Nationality: Ethiopian</div>
-      </div>
+    <div id="emptyHint" class="empty-hint">
+      Enter Passport or Visa number to check the sample record.
     </div>
 
-    <div class="info-grid">
-      <div class="info-card full">
-        <div class="info-top"><span>VISA TYPE / FRAMEWORK</span><span>نوع التأشيرة</span></div>
-        <div id="visaType" class="info-val">Work Visa Framework</div>
+    <div id="resultSection">
+      <div class="profile-row">
+        <img id="avatarImg" class="avatar" alt="Sample Avatar" src="">
+        <div>
+          <div id="nameEn" class="name-en"></div>
+          <div id="nameAr" class="name-ar"></div>
+          <div id="natText" class="nat"></div>
+        </div>
       </div>
-      <div class="info-card">
-        <div class="info-top"><span>PASSPORT NO.</span><span>رقم الجواز</span></div>
-        <div id="passportOut" class="info-val">EP8288992</div>
-      </div>
-      <div class="info-card">
-        <div class="info-top"><span>VISA NO.</span><span>رقم التأشيرة</span></div>
-        <div id="visaOut" class="info-val">746555880</div>
-      </div>
-      <div class="info-card">
-        <div class="info-top"><span>ENTRY TYPE</span><span>نوع الدخول</span></div>
-        <div id="entryType" class="info-val">Single Entry</div>
-      </div>
-      <div class="info-card">
-        <div class="info-top"><span>VALIDITY</span><span>صلاحية التأشيرة</span></div>
-        <div id="validityOut" class="info-val">3 years</div>
-      </div>
-    </div>
 
-    <div id="statusPill" class="status-pill">VALIDATION APPROVED</div>
-    <div id="noticeBox" class="notice">
-      Sample UI simulation only — record EP8288992 / 746555880 marked as approved for design testing.
+      <div class="info-grid">
+        <div class="info-card full">
+          <div class="info-top"><span>VISA TYPE / FRAMEWORK</span><span>نوع التأشيرة</span></div>
+          <div id="visaType" class="info-val"></div>
+        </div>
+        <div class="info-card">
+          <div class="info-top"><span>PASSPORT NO.</span><span>رقم الجواز</span></div>
+          <div id="passportOut" class="info-val"></div>
+        </div>
+        <div class="info-card">
+          <div class="info-top"><span>VISA NO.</span><span>رقم التأشيرة</span></div>
+          <div id="visaOut" class="info-val"></div>
+        </div>
+        <div class="info-card">
+          <div class="info-top"><span>ENTRY TYPE</span><span>نوع الدخول</span></div>
+          <div id="entryType" class="info-val"></div>
+        </div>
+        <div class="info-card">
+          <div class="info-top"><span>VALIDITY</span><span>صلاحية التأشيرة</span></div>
+          <div id="validityOut" class="info-val"></div>
+        </div>
+      </div>
+
+      <div id="statusPill" class="status-pill"></div>
+      <div id="noticeBox" class="notice"></div>
     </div>
 
     <div class="foot-note">Practice UI simulation only. Not an official government portal.</div>
@@ -253,27 +301,53 @@
 </div>
 
 <script>
+  const FALLBACK_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='96'%3E%3Crect width='80' height='96' fill='%23374151'/%3E%3Ccircle cx='40' cy='34' r='15' fill='%239ca3af'/%3E%3Cellipse cx='40' cy='76' rx='24' ry='18' fill='%239ca3af'/%3E%3C/svg%3E";
+
   const records = [
     {
-      passport: "EP8288992",
-      visa: "746555880",
-      nameEn: "Sample Applicant",
+      passport: "EQ1713047",
+      visa: "258717281",
+      nameEn: "BIRTUKAN MEKURIYAW",
       nameAr: "نموذج تجريبي",
       nationality: "Ethiopian",
       visaType: "Work Visa Framework",
       entryType: "Single Entry",
-      validity: "3 years",
-      status: "VALIDATION APPROVED"
+      validity: "2 years",
+      status: "VALIDATION APPROVED",
+      avatarUrl: "photo.jpg"
+    },
+    {
+      passport: "EP8288992",
+      visa: "746555880",
+      nameEn: "Demo Applicant",
+      nameAr: "نموذج تجريبي",
+      nationality: "Ethiopian",
+      visaType: "Work Visa Framework",
+      entryType: "Single Entry",
+      validity: "2 years",
+      status: "VALIDATION APPROVED",
+      avatarUrl: FALLBACK_AVATAR
     }
   ];
 
   const form = document.getElementById("checkForm");
   const pInput = document.getElementById("passportInput");
   const vInput = document.getElementById("visaInput");
+  const nInput = document.getElementById("nameInput");
+  const clearBtn = document.getElementById("clearBtn");
   const errBox = document.getElementById("errBox");
+  const emptyHint = document.getElementById("emptyHint");
+  const resultSection = document.getElementById("resultSection");
+  const avatarImg = document.getElementById("avatarImg");
 
-  function renderRecord(rec) {
-    document.getElementById("nameEn").textContent = rec.nameEn;
+  avatarImg.addEventListener("error", () => {
+    avatarImg.src = FALLBACK_AVATAR;
+  });
+
+  function renderRecord(rec, customName) {
+    const displayName = (customName || "").trim() || rec.nameEn;
+    avatarImg.src = rec.avatarUrl || FALLBACK_AVATAR;
+    document.getElementById("nameEn").textContent = displayName;
     document.getElementById("nameAr").textContent = rec.nameAr;
     document.getElementById("natText").textContent = "Nationality: " + rec.nationality;
     document.getElementById("visaType").textContent = rec.visaType;
@@ -282,34 +356,63 @@
     document.getElementById("entryType").textContent = rec.entryType;
     document.getElementById("validityOut").textContent = rec.validity;
     document.getElementById("statusPill").textContent = rec.status;
+    document.getElementById("noticeBox").textContent =
+      "Sample UI simulation only — record " + rec.passport + " / " + rec.visa + " marked as approved for design testing.";
+
     errBox.style.display = "none";
+    emptyHint.style.display = "none";
+    resultSection.style.display = "block";
   }
 
-  function verify(p, v) {
+  function verify(p, v, customName) {
     const pv = (p || "").trim().toUpperCase();
     const vv = (v || "").trim().toUpperCase();
+
+    if (!pv && !vv) {
+      resultSection.style.display = "none";
+      emptyHint.style.display = "block";
+      errBox.textContent = "Please enter a Passport or Visa number.";
+      errBox.style.display = "block";
+      return;
+    }
+
     const found = records.find(r =>
       (pv && r.passport === pv) || (vv && r.visa === vv)
     );
+
     if (found) {
-      renderRecord(found);
+      renderRecord(found, customName);
     } else {
+      resultSection.style.display = "none";
+      emptyHint.style.display = "block";
+      errBox.textContent = "No matching sample record found.";
       errBox.style.display = "block";
     }
   }
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    verify(pInput.value, vInput.value);
+    verify(pInput.value, vInput.value, nInput.value);
+  });
+
+  clearBtn.addEventListener("click", () => {
+    form.reset();
+    errBox.style.display = "none";
+    resultSection.style.display = "none";
+    emptyHint.style.display = "block";
   });
 
   const params = new URLSearchParams(location.search);
   const qp = params.get("passport") || "";
   const qv = params.get("visa") || "";
-  if (qp || qv) {
+  const qn = params.get("name") || "";
+  if (qp || qv || qn) {
     pInput.value = qp.toUpperCase();
     vInput.value = qv.toUpperCase();
-    verify(qp, qv);
+    nInput.value = qn;
+    if (qp || qv) {
+      verify(qp, qv, qn);
+    }
   }
 </script>
 </body>
