@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Electronic Visa Clearance - Practice UI</title>
+<title>Electronic Visa Clearance</title>
 <style>
   * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
   html, body {
@@ -94,6 +94,10 @@
     border-radius: 6px;
     font-size: 12px;
     min-width: 0;
+  }
+  .search-box input.input-err {
+    border-color: #ef4444;
+    background: #241214;
   }
   .btn-check {
     grid-column: 1 / -1;
@@ -190,15 +194,17 @@
     font-size: 12px;
     color: #bbf7d0;
     line-height: 1.45;
+    font-weight: 600;
   }
   .err {
     margin-bottom: 10px;
     padding: 9px 11px;
     background: #2a1315;
-    border: 1px solid #7f1d1d;
+    border: 1px solid #ef4444;
     border-radius: 6px;
     color: #fca5a5;
     font-size: 12px;
+    font-weight: 700;
     display: none;
   }
   .foot-note {
@@ -225,20 +231,20 @@
 <div class="wrap">
   <div class="banner">
     <h1>MINISTRY OF INTERIOR</h1>
-    <p>State of Kuwait - Electronic Visa Clearance (Practice Sample)</p>
+    <p>State of Kuwait - Electronic Visa Clearance</p>
   </div>
 
   <div class="panel">
     <form id="checkForm" class="search-box">
-      <input id="passportInput" type="text" placeholder="Passport No.">
-      <input id="visaInput" type="text" placeholder="Visa No.">
+      <input id="passportInput" type="text" placeholder="Passport No." autocomplete="off">
+      <input id="visaInput" type="text" placeholder="Visa No." autocomplete="off">
       <button type="submit" class="btn-check">Check</button>
     </form>
 
-    <div id="errBox" class="err">No matching sample record found.</div>
+    <div id="errBox" class="err">Invalid Passport Number or Visa Number.</div>
 
     <div id="emptyHint" class="empty-hint">
-      Enter Passport Number or Visa Number to view status.
+      Enter Passport Number and Visa Number to view status.
     </div>
 
     <div id="resultSection">
@@ -278,7 +284,7 @@
       <div id="noticeBox" class="notice"></div>
     </div>
 
-    <div class="foot-note">Practice UI simulation only. Not an official government portal.</div>
+    <div class="foot-note">Ministry of Interior - Electronic Visa Verification</div>
   </div>
 </div>
 
@@ -289,7 +295,7 @@
     {
       passport: "EQ1713047",
       visa: "258717281",
-      nameEn: "BIRTUKAN MEKURIYAW",
+      nameEn: "BIRTUKAN MEKURIYAW TESSEMA",
       nameAr: "بيرتوكان ميكوريو تسيما",
       nationality: "Ethiopian",
       visaType: "Work Visa Framework",
@@ -334,9 +340,17 @@
     avatarImg.src = queue[0];
   }
 
-  function hideResult(msg) {
+  function clearFieldErrors() {
+    pInput.classList.remove("input-err");
+    vInput.classList.remove("input-err");
+  }
+
+  function hideResult(msg, badPassport, badVisa) {
     resultSection.style.display = "none";
     emptyHint.style.display = "block";
+    clearFieldErrors();
+    if (badPassport) pInput.classList.add("input-err");
+    if (badVisa) vInput.classList.add("input-err");
     if (msg) {
       errBox.textContent = msg;
       errBox.style.display = "block";
@@ -346,6 +360,7 @@
   }
 
   function renderRecord(rec) {
+    clearFieldErrors();
     setAvatarWithFallback(rec.avatarUrl);
     document.getElementById("nameEn").textContent = rec.nameEn;
     document.getElementById("nameAr").textContent = rec.nameAr;
@@ -357,7 +372,7 @@
     document.getElementById("validityOut").textContent = rec.validity;
     document.getElementById("statusPill").textContent = rec.status;
     document.getElementById("noticeBox").textContent =
-      "Sample UI simulation only — record " + rec.passport + " / " + rec.visa + " marked as approved for design testing.";
+      "APPROVED — Record " + rec.passport + " / " + rec.visa + " verified and approved.";
     errBox.style.display = "none";
     emptyHint.style.display = "none";
     resultSection.style.display = "block";
@@ -366,35 +381,52 @@
   function verify(p, v) {
     const pv = (p || "").trim().toUpperCase();
     const vv = (v || "").trim().toUpperCase();
-    if (!pv && !vv) {
-      hideResult("Please enter a Passport Number or Visa Number.");
+
+    if (!pv || !vv) {
+      hideResult(
+        "Error: Both Passport Number and Visa Number are required.",
+        !pv,
+        !vv
+      );
       return;
     }
-    const found = records.find(r =>
-      (pv && r.passport === pv) || (vv && r.visa === vv)
-    );
+
+    const found = records.find(r => r.passport === pv && r.visa === vv);
     if (found) {
       renderRecord(found);
+      return;
+    }
+
+    const passportExists = records.some(r => r.passport === pv);
+    const visaExists = records.some(r => r.visa === vv);
+
+    if (passportExists && !visaExists) {
+      hideResult("Error: Visa Number is incomplete or incorrect.", false, true);
+    } else if (!passportExists && visaExists) {
+      hideResult("Error: Passport Number is incomplete or incorrect.", true, false);
     } else {
-      hideResult("No matching sample record found.");
+      hideResult("Error: Passport Number or Visa Number is missing/incorrect.", true, true);
     }
   }
+
+  pInput.addEventListener("input", clearFieldErrors);
+  vInput.addEventListener("input", clearFieldErrors);
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     verify(pInput.value, vInput.value);
   });
 
-  // Supports QR links only when parameters are explicitly passed
+  // Supports QR links only when both parameters are explicitly passed
   const params = new URLSearchParams(location.search);
   const qp = params.get("passport") || "";
   const qv = params.get("visa") || "";
-  if (qp || qv) {
+  if (qp && qv) {
     pInput.value = qp.toUpperCase();
     vInput.value = qv.toUpperCase();
     verify(qp, qv);
   } else {
-    hideResult("");
+    hideResult("", false, false);
   }
 </script>
 </body>
